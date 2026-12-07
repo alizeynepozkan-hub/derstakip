@@ -1,6 +1,6 @@
 /**
  * Öğretmen ana sayfasındaki hızlı işlem butonları (öğrenci ekle, ödev ver vb.).
- * Her eylem ilgili sekmeye yönlendirir; ekleme formları sonraki aşamada gelecek.
+ * "Öğrenci Ekle", "Ödev Ver" ve "Deneme Gir" ilgili formu açar; "Rapor Oluştur" Raporlar sekmesine gider.
  */
 import { Ionicons } from '@expo/vector-icons';
 import { Href, useRouter } from 'expo-router';
@@ -17,9 +17,9 @@ interface Action {
 }
 
 const ACTIONS: Action[] = [
-  { label: 'Öğrenci\nEkle', icon: 'person-add-outline', href: '/teacher/students', tint: colors.primary, tintSoft: colors.primarySoft },
-  { label: 'Ödev\nVer', icon: 'create-outline', href: '/teacher/homework', tint: colors.success, tintSoft: colors.successSoft },
-  { label: 'Deneme\nGir', icon: 'stats-chart-outline', href: '/teacher/reports', tint: colors.warning, tintSoft: colors.warningSoft },
+  { label: 'Öğrenci\nEkle', icon: 'person-add-outline', href: '/teacher/student-form', tint: colors.primary, tintSoft: colors.primarySoft },
+  { label: 'Ödev\nVer', icon: 'create-outline', href: '/teacher/homework-form', tint: colors.success, tintSoft: colors.successSoft },
+  { label: 'Deneme\nGir', icon: 'stats-chart-outline', href: '/teacher/exam-form', tint: colors.warning, tintSoft: colors.warningSoft },
   { label: 'Rapor\nOluştur', icon: 'document-text-outline', href: '/teacher/reports', tint: colors.info, tintSoft: colors.infoSoft },
 ];
 

@@ -34,6 +34,16 @@ export function formatNet(value: number | null | undefined): string {
   return (Math.round(value * 100) / 100).toString().replace('.', ',');
 }
 
+/** Video süresi: 905 -> "15:05", 3723 -> "1:02:03". */
+export function formatDuration(seconds: number | null | undefined): string {
+  if (seconds == null) return '';
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+}
+
 /** Saate göre selamlama. */
 export function getGreeting(date: Date = new Date()): string {
   const h = date.getHours();

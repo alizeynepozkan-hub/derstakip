@@ -10,7 +10,7 @@ import { useAuth } from '@/context/AuthContext';
 import { getStudentDashboard, getTeacherDashboard } from '@/services/dashboard';
 
 /** Ekran tekrar odaklandığında sorguyu yeniler (ilk açılış hariç). */
-function useRefetchOnFocus(refetch: () => unknown) {
+export function useRefetchOnFocus(refetch: () => unknown) {
   const firstFocus = useRef(true);
   useFocusEffect(
     useCallback(() => {

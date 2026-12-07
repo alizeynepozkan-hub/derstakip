@@ -1,6 +1,6 @@
 /**
- * Son deneme sınavlarındaki toplam net gelişimini basit sütun grafikle gösterir.
- * Harici grafik kütüphanesi kullanılmadı; detaylı grafikler deneme modülünde eklenecek.
+ * Panolarda son denemelerin (aynı türde, örn. TYT) toplam net gelişimini basit sütun grafikle gösterir.
+ * Ders ders ayrıntılı grafik: components/exams/ExamProgressView.
  */
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
@@ -17,14 +17,15 @@ export function NetTrendCard({ exams }: { exams: ExamResult[] }) {
   const last = exams[exams.length - 1];
   const prev = exams[exams.length - 2];
   const diff = prev ? last.totalNet - prev.totalNet : 0;
-  const max = Math.max(...exams.map((e) => e.totalNet));
+  // En az 1: tüm netler 0 veya negatifse sıfıra bölmeyi önler; negatif netler 0 yüksekliğinde çizilir.
+  const max = Math.max(1, ...exams.map((e) => e.totalNet));
   const up = diff >= 0;
 
   return (
     <Card style={styles.card}>
       <View style={styles.header}>
         <View>
-          <Text style={typography.caption}>Son deneme</Text>
+          <Text style={typography.caption}>Son {last.type} denemesi</Text>
           <Text style={styles.net}>{formatNet(last.totalNet)} net</Text>
         </View>
         {prev && (
@@ -47,7 +48,7 @@ export function NetTrendCard({ exams }: { exams: ExamResult[] }) {
               <View
                 style={[
                   styles.bar,
-                  { height: (exam.totalNet / max) * CHART_HEIGHT, backgroundColor: isLast ? colors.primary : colors.primarySoft },
+                  { height: Math.max(3, (Math.max(0, exam.totalNet) / max) * CHART_HEIGHT), backgroundColor: isLast ? colors.primary : colors.primarySoft },
                 ]}
               />
               <Text style={styles.barLabel}>D{i + 1}</Text>

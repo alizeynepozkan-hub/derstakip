@@ -10,9 +10,12 @@
 
 1. **Proje oluştur:** https://supabase.com → giriş yap → **New project**. Bir ad ve veri tabanı şifresi
    belirle, bölge olarak **Central EU (Frankfurt)** seç. Proje hazırlanana kadar 1–2 dakika bekle.
-2. **Tabloları kur:** Sol menüden **SQL Editor** → **New query** →
-   [`supabase/migrations/20261207000000_init.sql`](supabase/migrations/20261207000000_init.sql)
-   dosyasının tamamını yapıştır → **Run**. "Success. No rows returned" görmelisin.
+2. **Tabloları kur:** Sol menüden **SQL Editor** → **New query** → aşağıdaki dosyaların her birinin tamamını
+   **sırayla** yapıştır → **Run**. Her seferinde "Success. No rows returned" görmelisin.
+   1. [`supabase/migrations/20261207000000_init.sql`](supabase/migrations/20261207000000_init.sql): temel şema
+   2. [`supabase/migrations/20261208000000_exam_results.sql`](supabase/migrations/20261208000000_exam_results.sql): deneme sistemi (ders bazında sonuçlar)
+   3. [`supabase/migrations/20261209000000_video_assignments.sql`](supabase/migrations/20261209000000_video_assignments.sql): YouTube video ödevleri
+      (YouTube bağlantısı için ayrıca aşağıdaki "YouTube video ödevleri kurulumu" bölümü)
 3. **Bağlantı bilgilerini al:** Üstteki **Connect** düğmesi (veya **Project Settings → API**):
    *Project URL* ve *anon public* anahtarını kopyala.
 4. **Uygulamaya yaz:** Proje klasöründe `.env.example` dosyasını `.env.local` adıyla kopyala ve iki değeri yapıştır:
@@ -25,8 +28,81 @@
    altında **Confirm email** seçeneğini kapat. Açık kalırsa kayıttan sonra gelen e-postadaki bağlantıya tıklamak gerekir.
 6. Sunucuyu yeniden başlat: `npx expo start --clear`
 
-**Öğrenci ↔ öğretmen bağlantısı:** Öğrenci kendi hesabıyla kayıt olur; öğretmen onu e-postasıyla ekler
-(veri tabanında `add_student_by_email` fonksiyonu hazır, ekleme ekranı bir sonraki aşamada — Öğrenci Yönetimi).
+**Öğrenci ↔ öğretmen bağlantısı:** Öğrenci kendi hesabıyla kayıt olur; öğretmen onu **Öğrenciler → + Ekle**
+ekranından kayıtlı e-postasıyla ekler (veri tabanındaki `add_student_by_email` fonksiyonu).
+
+## Aşama 3: Öğrenci Yönetimi (öğretmen)
+- **Öğrenciler sekmesi:** öğrenci listesi, ad / e-posta / sınıf / hedefe göre arama, aşağı çekerek yenileme.
+- **Öğrenci ekleme:** e-posta + isteğe bağlı sınıf ve hedef (hazır seçenekler veya serbest metin).
+  Listede zaten olan öğrenci tekrar eklenmeye çalışılırsa uyarı verilir.
+- **Öğrenci detayı:** profil, ödev özeti (tamamlanan / geciken / çözülen soru), deneme net grafiği,
+  yaklaşan dersler, son ödevler; sınıf/hedef düzenleme ve öğrenciyi listeden çıkarma (onaylı).
+- Ana sayfadaki öğrenci satırları ve "Öğrenci Ekle" hızlı işlemi bu ekranlara bağlandı.
+- Listeden çıkarmak, öğretmenin o öğrenciye verdiği **tüm ödevleri kalıcı olarak siler** (onay penceresinde ödev sayısı belirtilir).
+  Öğrencinin hesabı, ders kayıtları ve deneme sonuçları silinmez.
+
+## Aşama 4: Ödev ve Soru Takibi
+- **Öğretmen → Ödevler sekmesi:** tüm ödevler; Bekleyen / Geciken / Tamamlanan / Tümü filtreleri ve
+  ödev, ders veya öğrenci adına göre arama.
+- **Ödev verme:** bir veya birden fazla öğrenci seç (her öğrenciye ayrı kayıt açılır), başlık, ders
+  (hazır seçenekler), soru sayısı ve teslim tarihi (Bugün / Yarın / 1 hafta sonra veya gün gün ileri-geri).
+  Öğrenci detay sayfasındaki "+ Ödev Ver" o öğrenciyi seçili getirir.
+- **Ödev düzenleme / silme:** ödeve dokununca açılır. Soru sayısı, öğrencinin çözdüğü sayıdan az yapılamaz.
+- **Öğrenci → Ödevlerim sekmesi:** Yapılacak / Geciken / Tamamlanan filtreleri. Ödeve dokununca çözülen soru
+  sayısı (−5 / −1 / +1 / +5 veya elle) girilir ve ödev "Tamamladım" ile işaretlenir (geri alınabilir).
+- Panolardaki ödev satırları da ilgili ödev sayfasını açar.
+
+## Aşama 5: Deneme Sınavları ve Net Gelişimi (LGS · TYT · AYT)
+Veri tabanı: `20261208000000_exam_results.sql` (Supabase'te çalıştırılmalı, bkz. kurulum adım 2).
+
+| Sınav | Dersler (soru sayısı) | Net |
+|---|---|---|
+| **LGS** (90) | Sözel: Türkçe 20, İnkılap Tarihi 10, Din Kültürü 10, İngilizce 10 · Sayısal: Matematik 20, Fen Bilimleri 20 | Doğru − Yanlış ÷ 3 |
+| **TYT** (120) | Türkçe 40 · Sosyal: Tarih 5, Coğrafya 5, Felsefe 5, Din 5 · Temel Matematik 40 · Fen: Fizik 7, Kimya 7, Biyoloji 6 | Doğru − Yanlış ÷ 4 |
+| **AYT** (4×40) | TDE-Sosyal-1: Edebiyat 24, Tarih-1 10, Coğrafya-1 6 · Sosyal-2: Tarih-2 11, Coğrafya-2 11, Felsefe Grubu 12, Din 6 · Matematik 40 · Fen: Fizik 14, Kimya 13, Biyoloji 13 | Doğru − Yanlış ÷ 4 |
+
+- **Öğretmen girer:** Deneme Gir (ana sayfa, Raporlar, öğrenci sayfası) → öğrenci, sınav türü, ad, tarih → girilen testler
+  (branş denemesinde sadece ilgili test; AYT'de Sayısal / Eşit Ağırlık / Sözel hızlı seçimi, öğrencinin hedefine göre otomatik)
+  → her ders için Doğru ve Yanlış. Boş ve net anlık hesaplanır; doğru + yanlış soru sayısını aşarsa satır kırmızı olur.
+- **Net veri tabanında hesaplanır** (`exam_results.net` hesaplanan sütun) ve toplam net otomatik güncellenir; uygulama
+  hatalı net kaydedemez. Kayıt `save_exam` ile tek işlemde yapılır (yarım kayıt oluşmaz). Ders ve soru sayıları
+  `exam_subjects` tablosunda; `src/constants/exams.ts` ile birebir aynıdır.
+- **Gelişim:** sınav türü seçimi (türler karıştırılmaz) → Toplam / test (örn. TYT Fen Bilimleri) / tek ders (örn. Türkçe)
+  seçimi → net grafiği (son net, öncekine ve ilk denemeye göre değişim, ortalama, en iyi) → ders ders özet → deneme listesi.
+- **Öğrenci** aynı gelişim ekranını Denemelerim sekmesinde görür, denemeye dokununca D/Y/B/Net tablosunu açar.
+  Deneme sonuçlarını sadece öğretmen girer, düzenler, siler (veri tabanı kuralı).
+- Panolardaki net grafiği ve öğretmen panosundaki "ortalama net" sadece aynı türdeki denemeleri kullanır.
+- Puan (LGS yerleştirme puanı, YKS puan türleri) hesaplanmaz: resmî puanlar sınav günü ortalama ve standart
+  sapmalarına göre hesaplandığı için denemelerden doğru tahmin edilemez. Takip net üzerinden yapılır.
+
+## Aşama 6: YouTube Video Ödevleri
+- **Video Kütüphanem** (öğretmen; Ödevler → Video Ödevleri veya öğrenci sayfası): YouTube playlist linki eklenir,
+  playlist'in tüm videoları (başlık, kapak, süre) YouTube'dan okunur, aranabilir. Kütüphaneyi **sadece öğretmen görür**.
+- **Ödev verme:** videolara dokunarak seç (farklı playlist'lerden de) → **Öğrenciye Ver** → öğrenci(ler), isteğe bağlı not
+  ve son izleme tarihi. Aynı video aynı öğrenciye ikinci kez verilmez. Her videonun altında kimlere verildiği yazar.
+  (Sürükle-bırak yerine dokunarak seçme kullanıldı: telefonda uzun listelerde sürüklemek zor ve hataya açık.)
+- **Öğrenci → Ödevlerim → Videolar:** videoya dokununca YouTube'da (telefonda YouTube uygulamasında) açılır;
+  izledikten sonra **İzledim** kutusunu işaretler (geri alınabilir). İzlenmemiş videolar ana sayfada da görünür.
+- **Öğretmen takibi:** Ödevler → Video Ödevleri'nde her video için "3/5 öğrenci izledi", öğrenci öğrenci ✓ izledi + tarih,
+  izlemedi veya son tarihi geçti. Öğrenci sayfasında o öğrencinin videoları. × ile ödev geri alınır.
+- Öğrenci listeden çıkarılınca video ödevleri de silinir.
+
+### YouTube video ödevleri kurulumu (bir kerelik, ~10 dakika)
+YouTube API anahtarı uygulamaya konmaz; Supabase'te gizli tutulur ve sadece `youtube-playlist` sunucu fonksiyonu kullanır.
+1. **Google API anahtarı:** https://console.cloud.google.com → üstten proje seç / **Yeni proje** → **APIs & Services → Library** →
+   "YouTube Data API v3" → **Enable** → **APIs & Services → Credentials → Create credentials → API key**
+   (**"Authenticate API calls through a service account" seçeneğini işaretleme**: YouTube hizmet hesabını desteklemez,
+   "Permission denied on the service / ACCESS_DENIED" hatası verir. Application restrictions: **None**).
+   Anahtarı oluşturduktan sonra **Edit API key → API restrictions → Restrict key → YouTube Data API v3** seç, kaydet.
+   (Ücretsiz günlük kota yaklaşık 10.000 birim; 50 videoluk bir playlist'i okumak ~3 birim.)
+2. **Supabase'e gizli anahtar olarak ekle:** Supabase paneli → **Edge Functions → Secrets** →
+   Name: `YOUTUBE_API_KEY`, Value: Google anahtarı → **Save**.
+3. **Fonksiyonu oluştur:** **Edge Functions → Deploy a new function → Via Editor** → fonksiyon adı **tam olarak**
+   `youtube-playlist` → editördeki örnek kodu silip [`supabase/functions/youtube-playlist/index.ts`](supabase/functions/youtube-playlist/index.ts)
+   dosyasının tamamını yapıştır → **Deploy**. (Fonksiyon, isteği yapanın giriş yapmış bir öğretmen olduğunu kendisi doğrular.
+   Uygulama "Oturumun geçersiz" / 401 hatası verirse fonksiyonun **Details** sayfasında **Verify JWT with legacy secret**
+   seçeneğini kapatıp kaydet.)
+4. Veri tabanı: kurulum adım 2'deki 3. dosyayı (`20261209000000_video_assignments.sql`) çalıştır.
 
 ## Çalıştırma
 
@@ -65,22 +141,29 @@ src/
 │   ├── teacher/                  # Sadece öğretmen erişebilir
 │   │   ├── _layout.tsx           # Stack: sekmeler + profil
 │   │   ├── profile.tsx           # /teacher/profile
+│   │   ├── student-form.tsx      # /teacher/student-form(?id=) → Öğrenci ekle / düzenle (modal)
+│   │   ├── student/[id].tsx      # /teacher/student/:id → Öğrenci detayı
+│   │   ├── homework-form.tsx     # /teacher/homework-form(?id= | ?studentId=) → Ödev ver / düzenle / sil (modal)
+│   │   ├── exam-form.tsx         # /teacher/exam-form(?id= | ?studentId=) → Deneme gir / düzenle / sil (modal)
+│   │   ├── exams/[studentId].tsx # /teacher/exams/:studentId → Öğrencinin ders ders net gelişimi
 │   │   └── (tabs)/
 │   │       ├── _layout.tsx       # Alt sekme çubuğu
 │   │       ├── index.tsx         # /teacher           → Ana Sayfa (pano)
-│   │       ├── students.tsx      # /teacher/students  → Öğrenci yönetimi (iskelet)
+│   │       ├── students.tsx      # /teacher/students  → Öğrenci listesi + arama
 │   │       ├── schedule.tsx      # /teacher/schedule  → Ders programı (iskelet)
-│   │       ├── homework.tsx      # /teacher/homework  → Ödev & soru takibi (iskelet)
-│   │       └── reports.tsx       # /teacher/reports   → Deneme, rapor, PDF (iskelet)
+│   │       ├── homework.tsx      # /teacher/homework  → Ödev listesi, filtre, arama
+│   │       └── reports.tsx       # /teacher/reports   → Deneme takibi (öğrenci listesi); PDF sonraki aşamada
 │   └── student/                  # Sadece öğrenci erişebilir
 │       ├── _layout.tsx
 │       ├── profile.tsx           # /student/profile
+│       ├── homework/[id].tsx     # /student/homework/:id → Çözülen soru girme, tamamlandı işaretleme
+│       ├── exams/[id].tsx        # /student/exams/:id → Deneme ayrıntısı (D/Y/B/Net tablosu)
 │       └── (tabs)/
 │           ├── _layout.tsx
 │           ├── index.tsx         # /student           → Ana Sayfa (pano)
 │           ├── schedule.tsx      # /student/schedule  (iskelet)
-│           ├── homework.tsx      # /student/homework  (iskelet)
-│           ├── exams.tsx         # /student/exams     (iskelet)
+│           ├── homework.tsx      # /student/homework  → Ödevlerim (filtreli liste)
+│           ├── exams.tsx         # /student/exams     → Denemelerim: ders ders net gelişimi
 │           └── reports.tsx       # /student/reports   (iskelet)
 │
 ├── components/
@@ -105,6 +188,9 @@ src/
 │   │   ├── ProfileView.tsx       #   Profil + çıkış
 │   │   ├── QueryState.tsx        #   Veri yüklenirken / hata olunca gösterilen alan
 │   │   ├── InlineEmpty.tsx       #   Kart içi boş durum satırı
+│   │   ├── FilterTabs.tsx        #   Liste filtre sekmeleri (sayılı)
+│   │   ├── DatePickerField.tsx   #   Kütüphanesiz tarih seçici (hızlı seçenekler + gün gün)
+│   │   ├── NumberStepper.tsx     #   −5/−1/+1/+5 sayı ayarlayıcı (çözülen soru)
 │   │   └── StatusScreens.tsx     #   Açılış, "Supabase kurulumu gerekli" ve profil hatası ekranları
 │   ├── auth/                     # Giriş/kayıt ekranlarına özel
 │   │   ├── AuthLayout.tsx        #   Logo + form kartı düzeni
@@ -112,14 +198,17 @@ src/
 │   │   └── RoleSelector.tsx      #   Öğretmen / Öğrenci seçimi (kayıtta)
 │   ├── teacher/                  # Öğretmene özel
 │   │   ├── QuickActions.tsx      #   Hızlı işlem butonları
-│   │   └── StudentRow.tsx        #   Öğrenci listesi satırı
+│   │   ├── StudentRow.tsx        #   Öğrenci listesi satırı (dokununca detaya gider)
+│   │   └── SuggestionChips.tsx   #   Form alanı için hazır seçenekler (sınıf, hedef)
+│   ├── exams/                    # Deneme: gelişim grafiği, ders ders özet, D/Y/B/Net tablosu, ders giriş satırı
 │   └── student/                  # Öğrenciye özel
 │       ├── WeeklyGoalCard.tsx    #   Haftalık soru hedefi kartı
 │       └── NetTrendCard.tsx      #   Deneme net gelişimi (sütun grafik)
 │
 ├── constants/
 │   ├── theme.ts                  # Renk, boşluk, köşe, yazı ve gölge tanımları (tasarım sistemi)
-│   └── navigation.tsx            # Sekme çubuğu/başlık ortak ayarları, sekme ikonu üretici
+│   ├── navigation.tsx            # Sekme çubuğu/başlık ortak ayarları, sekme ikonu üretici
+│   └── exams.ts                  # LGS / TYT / AYT testleri, dersleri, soru sayıları (veri tabanıyla aynı)
 ├── context/
 │   └── AuthContext.tsx           # Supabase oturumu + profil (rol); signIn / signUp / signOut
 ├── lib/
@@ -127,20 +216,34 @@ src/
 │   └── secureStorage.ts          # Oturum anahtarlarını şifreli depoda (SecureStore) saklar
 ├── services/                     # Veri tabanı sorguları — ekranlar Supabase'e doğrudan değil buradan erişir
 │   ├── dashboard.ts              #   Öğretmen ve öğrenci ana sayfa verileri
+│   ├── students.ts               #   Öğrenci listesi, ekleme, düzenleme, çıkarma, detay
+│   ├── homework.ts               #   Ödev listeleri, verme, düzenleme, silme, öğrenci ilerlemesi
+│   ├── exams.ts                  #   Denemeler (ders sonuçlarıyla), save_exam ile kaydetme, silme
+│   ├── mappers.ts                #   Satır → ekran tipi dönüştürücüleri (ödev, ders)
 │   ├── profile.ts                #   Kullanıcı profili
 │   └── errors.ts                 #   Supabase hatalarını Türkçeye çevirir
 ├── hooks/
-│   └── useDashboard.ts           # Ana sayfa verileri için React Query kancaları
+│   ├── useDashboard.ts           # Ana sayfa verileri için React Query kancaları
+│   ├── useStudents.ts            # Öğrenci listesi/detayı ve ekleme/düzenleme/çıkarma kancaları
+│   ├── useHomework.ts            # Ödev listesi/tek ödev ve ödev işlemleri kancaları
+│   └── useExams.ts               # Deneme listesi/tek deneme, kaydetme ve silme kancaları
 ├── types/
 │   ├── database.ts               # Veri tabanı tabloları (Supabase şemasıyla birebir)
 │   └── index.ts                  # Ekranların kullandığı tipler
 └── utils/
     ├── format.ts                 # Türkçe tarih/net/selamlama biçimlendirme
-    └── date.ts                   # Bugün / bu hafta aralıkları, yerel tarih işlemleri
+    ├── date.ts                   # Bugün / bu hafta aralıkları, yerel tarih işlemleri
+    ├── confirm.ts                # Onay penceresi (mobilde Alert, web'de confirm)
+    ├── homework.ts               # Ödev filtreleme ve sıralama kuralları
+    └── exams.ts                  # Net hesabı, grafik seçimleri (toplam / test / ders)
 
 supabase/
-└── migrations/
-    └── 20261207000000_init.sql   # Tablolar, güvenlik kuralları (RLS), kayıt tetikleyicisi
+├── migrations/
+│   ├── 20261207000000_init.sql          # Tablolar, güvenlik kuralları (RLS), kayıt tetikleyicisi
+│   ├── 20261208000000_exam_results.sql  # Deneme türü, ders tanımları, ders bazında sonuçlar, save_exam
+│   └── 20261209000000_video_assignments.sql  # Öğretmen playlist'leri ve video ödevleri
+├── functions/youtube-playlist/index.ts  # YouTube'dan playlist okuyan sunucu fonksiyonu (API anahtarı burada gizli)
+└── tests/                               # Güvenlik ve hesap testleri (yerel veri tabanında çalışır)
 ```
 
 ### Veri tabanı
@@ -150,7 +253,11 @@ supabase/
 | `teacher_students` | Öğretmen–öğrenci bağlantısı, sınıf, hedef | İlgili öğretmen ve öğrenci |
 | `lessons` | Ders programı | Dersin öğretmeni ve öğrencisi (sadece öğretmen ekler/düzenler) |
 | `homework` | Ödev, soru sayısı, çözülen soru | Öğretmen tümünü; öğrenci sadece çözülen soru sayısını günceller |
-| `exams` | Deneme sınavı toplam neti | Öğrenci kendi; öğretmen öğrencilerinin |
+| `exams` | Deneme: tür (LGS/TYT/AYT), ad, tarih, toplam net (otomatik) | Öğrenci kendininkini görür; sadece öğretmeni girer/düzenler/siler |
+| `exam_results` | Ders bazında doğru, yanlış ve net (veri tabanı hesaplar) | `exams` ile aynı |
+| `exam_subjects` | Sınavların dersleri ve soru sayıları (sabit) | Giriş yapan herkes okur, kimse değiştiremez |
+| `teacher_playlists` | Öğretmenin video kütüphanesindeki YouTube playlist'leri | Sadece sahibi olan öğretmen |
+| `video_assignments` | Öğrenciye verilen video, not, son tarih, izlenme zamanı | Öğretmen tümünü; öğrenci kendininkini görür ve sadece "izledim" işaretler |
 
 Kimse kendi rolünü değiştiremez; giriş yapmamış kullanıcı hiçbir veriye erişemez.
 

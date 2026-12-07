@@ -35,7 +35,10 @@ export default function TeacherHomeScreen() {
             <StatCard icon="people" label="Öğrenci" value={String(data.stats.studentCount)} />
             <StatCard icon="calendar" label="Bu haftaki ders" value={String(data.stats.weeklyLessonCount)} tint={colors.info} tintSoft={colors.infoSoft} />
             <StatCard icon="clipboard" label="Bekleyen ödev" value={String(data.stats.pendingHomeworkCount)} tint={colors.warning} tintSoft={colors.warningSoft} />
-            <StatCard icon="trending-up" label="Ortalama net" value={formatNet(data.stats.averageNet)} tint={colors.success} tintSoft={colors.successSoft} />
+            <StatCard
+              icon="trending-up"
+              label={data.stats.averageNetType ? `Ort. ${data.stats.averageNetType} neti` : 'Ortalama net'}
+              value={formatNet(data.stats.averageNet == null ? null : Math.round(data.stats.averageNet * 100) / 100)} tint={colors.success} tintSoft={colors.successSoft} />
           </View>
 
           <Card>
@@ -59,7 +62,7 @@ export default function TeacherHomeScreen() {
             {data.pendingHomework.map((hw, i) => (
               <Fragment key={hw.id}>
                 {i > 0 && <Divider />}
-                <HomeworkItem homework={hw} />
+                <HomeworkItem homework={hw} onPress={() => router.push({ pathname: '/teacher/homework-form', params: { id: hw.id } })} />
               </Fragment>
             ))}
           </Card>
@@ -72,7 +75,7 @@ export default function TeacherHomeScreen() {
             {data.students.slice(0, 3).map((s, i) => (
               <Fragment key={s.id}>
                 {i > 0 && <Divider />}
-                <StudentRow student={s} />
+                <StudentRow student={s} onPress={() => router.push({ pathname: '/teacher/student/[id]', params: { id: s.id } })} />
               </Fragment>
             ))}
           </Card>

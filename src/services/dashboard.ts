@@ -4,54 +4,11 @@
  * Güvenlik veri tabanında (RLS) sağlandığı için her kullanıcı sadece görmeye yetkili olduğu satırları alır.
  */
 import { supabase } from '@/lib/supabase';
-import type { Tables } from '@/types/database';
-import type { ExamResult, Homework, HomeworkStatus, Lesson, Student } from '@/types';
-import { addDays, formatTime, startOfDay, startOfWeek, toDateString } from '@/utils/date';
+import type { ExamResult, ExamType, Homework, Lesson, Student } from '@/types';
+import { addDays, startOfDay, startOfWeek, toDateString } from '@/utils/date';
 
-// ---------- Ortak dönüştürücüler ----------
-
-function homeworkStatus(row: Pick<Tables<'homework'>, 'completed_at' | 'due_date'>): HomeworkStatus {
-  if (row.completed_at) return 'completed';
-  return row.due_date < toDateString(new Date()) ? 'late' : 'pending';
-}
-
-type HomeworkRow = Tables<'homework'> & { student?: { full_name: string } | null };
-
-function toHomework(row: HomeworkRow): Homework {
-  return {
-    id: row.id,
-    title: row.title,
-    subject: row.subject,
-    studentName: row.student?.full_name,
-    dueDate: row.due_date,
-    questionCount: row.question_count,
-    solvedCount: row.solved_count,
-    status: homeworkStatus(row),
-  };
-}
-
-type LessonRow = Pick<Tables<'lessons'>, 'id' | 'subject' | 'topic' | 'starts_at' | 'ends_at'> & {
-  student?: { full_name: string } | null;
-  teacher?: { full_name: string } | null;
-};
-
-function toLesson(row: LessonRow): Lesson {
-  return {
-    id: row.id,
-    subject: row.subject,
-    topic: row.topic,
-    studentName: row.student?.full_name,
-    teacherName: row.teacher?.full_name,
-    startTime: formatTime(row.starts_at),
-    endTime: formatTime(row.ends_at),
-  };
-}
-
-/** Supabase hatası varsa fırlatır, yoksa veriyi döndürür. */
-function unwrap<T>(result: { data: T | null; error: unknown }): T {
-  if (result.error) throw result.error;
-  return result.data as T;
-}
+import { EXAM_SUMMARY_SELECT, latestTypeTrend, toHomework, toLesson, unwrap } from './mappers';
+import { getStudents } from './students';
 
 const todayRange = () => {
   const start = startOfDay();
@@ -68,20 +25,32 @@ export interface TeacherDashboard {
     studentCount: number;
     weeklyLessonCount: number;
     pendingHomeworkCount: number;
-    averageNet: number | null; // Öğrencilerin son deneme netlerinin ortalaması
+    /** Öğrencilerin son deneme netlerinin ortalaması (en çok kullanılan deneme türünde, örn. TYT). */
+    averageNet: number | null;
+    averageNetType: ExamType | null;
   };
+}
+
+/**
+ * Farklı türlerin (LGS / TYT / AYT) netleri birlikte ortalanamaz: öğrencilerin son denemelerinde
+ * en sık görülen türü seçer ve sadece o türdeki son netlerin ortalamasını alır.
+ */
+function averageLastNet(students: Student[]): { averageNet: number | null; averageNetType: ExamType | null } {
+  const withNet = students.filter((s) => s.lastNet != null && s.lastExamType != null);
+  if (withNet.length === 0) return { averageNet: null, averageNetType: null };
+  const counts = new Map<ExamType, number>();
+  for (const s of withNet) counts.set(s.lastExamType!, (counts.get(s.lastExamType!) ?? 0) + 1);
+  const type = [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0];
+  const nets = withNet.filter((s) => s.lastExamType === type).map((s) => s.lastNet!);
+  return { averageNet: nets.reduce((a, b) => a + b, 0) / nets.length, averageNetType: type };
 }
 
 export async function getTeacherDashboard(teacherId: string): Promise<TeacherDashboard> {
   const { from, to } = todayRange();
   const weekStart = startOfWeek();
 
-  const [links, lessons, weekCount, homework, pendingCount] = await Promise.all([
-    supabase
-      .from('teacher_students')
-      .select('student_id, grade, target, student:profiles!teacher_students_student_id_fkey(full_name)')
-      .eq('teacher_id', teacherId)
-      .order('created_at'),
+  const [students, lessons, weekCount, homework, pendingCount] = await Promise.all([
+    getStudents(teacherId),
     supabase
       .from('lessons')
       .select('id, subject, topic, starts_at, ends_at, student:profiles!lessons_student_id_fkey(full_name)')
@@ -109,34 +78,6 @@ export async function getTeacherDashboard(teacherId: string): Promise<TeacherDas
       .is('completed_at', null),
   ]);
 
-  const linkRows = unwrap(links);
-  const studentIds = linkRows.map((l) => l.student_id);
-
-  // Her öğrencinin en son deneme neti
-  const lastNetByStudent = new Map<string, number>();
-  if (studentIds.length > 0) {
-    const exams = unwrap(
-      await supabase
-        .from('exams')
-        .select('student_id, total_net, exam_date')
-        .in('student_id', studentIds)
-        .order('exam_date', { ascending: false })
-        .order('created_at', { ascending: false }),
-    );
-    for (const e of exams) {
-      if (!lastNetByStudent.has(e.student_id)) lastNetByStudent.set(e.student_id, Number(e.total_net));
-    }
-  }
-
-  const students: Student[] = linkRows.map((l) => ({
-    id: l.student_id,
-    fullName: l.student?.full_name ?? '',
-    grade: l.grade,
-    target: l.target,
-    lastNet: lastNetByStudent.get(l.student_id) ?? null,
-  }));
-
-  const nets = [...lastNetByStudent.values()];
   if (weekCount.error) throw weekCount.error;
   if (pendingCount.error) throw pendingCount.error;
 
@@ -148,7 +89,7 @@ export async function getTeacherDashboard(teacherId: string): Promise<TeacherDas
       studentCount: students.length,
       weeklyLessonCount: weekCount.count ?? 0,
       pendingHomeworkCount: pendingCount.count ?? 0,
-      averageNet: nets.length ? nets.reduce((a, b) => a + b, 0) / nets.length : null,
+      ...averageLastNet(students),
     },
   };
 }
@@ -158,7 +99,7 @@ export async function getTeacherDashboard(teacherId: string): Promise<TeacherDas
 export interface StudentDashboard {
   todayLessons: Lesson[];
   homework: Homework[];
-  exams: ExamResult[]; // Eskiden yeniye, son 6 deneme
+  exams: ExamResult[]; // En son girilen türün (örn. TYT) son 6 denemesi, eskiden yeniye
   weekly: {
     solvedQuestions: number;
     totalQuestions: number;
@@ -195,11 +136,11 @@ export async function getStudentDashboard(studentId: string): Promise<StudentDas
       .lt('due_date', toDateString(addDays(weekStart, 7))),
     supabase
       .from('exams')
-      .select('id, name, exam_date, total_net')
+      .select(EXAM_SUMMARY_SELECT)
       .eq('student_id', studentId)
       .order('exam_date', { ascending: false })
       .order('created_at', { ascending: false })
-      .limit(6),
+      .limit(30),
   ]);
 
   const week = unwrap(weekHomework);
@@ -207,9 +148,7 @@ export async function getStudentDashboard(studentId: string): Promise<StudentDas
   return {
     todayLessons: unwrap(lessons).map(toLesson),
     homework: unwrap(homework).map(toHomework),
-    exams: unwrap(exams)
-      .map((e) => ({ id: e.id, name: e.name, date: e.exam_date, totalNet: Number(e.total_net) }))
-      .reverse(),
+    exams: latestTypeTrend(unwrap(exams)),
     weekly: {
       solvedQuestions: week.reduce((sum, h) => sum + h.solved_count, 0),
       totalQuestions: week.reduce((sum, h) => sum + h.question_count, 0),

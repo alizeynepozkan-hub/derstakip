@@ -28,6 +28,9 @@ export const colors = {
   textMuted: '#6B7280',
   textLight: '#9CA3AF',
   white: '#FFFFFF',
+
+  // Video kapak resimlerinin üzerindeki yarı saydam etiketler (süre, oynat)
+  overlay: 'rgba(0, 0, 0, 0.7)',
 } as const;
 
 export const spacing = {

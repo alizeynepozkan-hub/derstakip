@@ -11,6 +11,9 @@ export default function StudentLayout() {
     <Stack screenOptions={stackHeaderOptions}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="profile" options={{ title: 'Profil' }} />
+      {/* Başlık, sayfa içinde ödevin dersiyle güncellenir */}
+      <Stack.Screen name="homework/[id]" options={{ title: 'Ödev' }} />
+      <Stack.Screen name="exams/[id]" options={{ title: 'Deneme' }} />
     </Stack>
   );
 }
