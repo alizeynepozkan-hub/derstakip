@@ -1,9 +1,11 @@
 /**
- * Uygulama genelinde kullanılan veri tipleri.
- * Supabase bağlantısı kurulduğunda tablo yapıları bu tiplerle eşleştirilecek.
+ * Ekranların kullandığı veri tipleri.
+ * Veri tabanı satırları (src/types/database.ts) servis katmanında (src/services) bu tiplere dönüştürülür;
+ * böylece ekranlar veri tabanı sütun adlarına bağımlı kalmaz.
  */
+import type { UserRole } from './database';
 
-export type UserRole = 'teacher' | 'student';
+export type { UserRole };
 
 export interface User {
   id: string;
@@ -17,7 +19,7 @@ export interface Student {
   fullName: string;
   grade: string; // Örn: "12. Sınıf"
   target: string; // Örn: "YKS - Sayısal"
-  lastNet: number; // Son deneme toplam neti
+  lastNet: number | null; // Son deneme toplam neti (henüz deneme yoksa null)
 }
 
 export interface Lesson {
@@ -37,7 +39,7 @@ export interface Homework {
   title: string;
   subject: string;
   studentName?: string;
-  dueDate: string; // ISO tarih
+  dueDate: string; // "YYYY-MM-DD"
   questionCount: number;
   solvedCount: number;
   status: HomeworkStatus;
@@ -46,6 +48,6 @@ export interface Homework {
 export interface ExamResult {
   id: string;
   name: string; // Örn: "TYT Deneme 5"
-  date: string; // ISO tarih
+  date: string; // "YYYY-MM-DD"
   totalNet: number;
 }

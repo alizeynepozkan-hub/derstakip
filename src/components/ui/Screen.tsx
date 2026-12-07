@@ -3,7 +3,7 @@
  * kaydırılabilir içeriği yönetir. Sayfalar içeriklerini bunun içine yazar.
  */
 import { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, Edge } from 'react-native-safe-area-context';
 
 import { colors, spacing } from '@/constants/theme';
@@ -14,13 +14,21 @@ interface ScreenProps {
   scroll?: boolean;
   /** Sekmeli sayfalarda alt kenarı sekme çubuğu yönetir, bu yüzden varsayılan sadece üst. */
   edges?: Edge[];
+  /** Verilirse aşağı çekerek yenileme (pull-to-refresh) etkinleşir. */
+  onRefresh?: () => void;
+  refreshing?: boolean;
 }
 
-export function Screen({ children, scroll = true, edges = ['top'] }: ScreenProps) {
+export function Screen({ children, scroll = true, edges = ['top'], onRefresh, refreshing = false }: ScreenProps) {
   return (
     <SafeAreaView style={styles.safe} edges={edges}>
       {scroll ? (
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} /> : undefined}
+        >
           {children}
         </ScrollView>
       ) : (

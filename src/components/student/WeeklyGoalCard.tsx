@@ -1,5 +1,6 @@
 /**
- * Öğrencinin haftalık soru hedefi ve ödev tamamlama durumunu gösteren vurgulu kart.
+ * Öğrencinin bu haftaki ödevlerinde çözdüğü soru sayısı ve tamamlanan ödevleri gösteren vurgulu kart.
+ * "Bu hafta" = teslim tarihi bu Pazartesi ile Pazar arasında olan ödevler.
  */
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -7,20 +8,20 @@ import { colors, radius, spacing } from '@/constants/theme';
 
 interface WeeklyGoalCardProps {
   solved: number;
-  goal: number;
+  total: number;
   completedHomework: number;
   totalHomework: number;
 }
 
-export function WeeklyGoalCard({ solved, goal, completedHomework, totalHomework }: WeeklyGoalCardProps) {
-  const pct = Math.min(100, Math.round((solved / goal) * 100));
+export function WeeklyGoalCard({ solved, total, completedHomework, totalHomework }: WeeklyGoalCardProps) {
+  const pct = total > 0 ? Math.min(100, Math.round((solved / total) * 100)) : 0;
   return (
     <View style={styles.card}>
       <View style={styles.top}>
         <View style={styles.texts}>
-          <Text style={styles.caption}>Haftalık soru hedefi</Text>
+          <Text style={styles.caption}>Bu haftaki ödev soruları</Text>
           <Text style={styles.value}>
-            {solved} <Text style={styles.goal}>/ {goal}</Text>
+            {solved} <Text style={styles.goal}>/ {total}</Text>
           </Text>
         </View>
         <View style={styles.pctCircle}>
@@ -31,7 +32,9 @@ export function WeeklyGoalCard({ solved, goal, completedHomework, totalHomework 
         <View style={[styles.fill, { width: `${pct}%` }]} />
       </View>
       <Text style={styles.footer}>
-        Bu hafta {totalHomework} ödevden {completedHomework} tanesini tamamladın.
+        {totalHomework === 0
+          ? 'Bu hafta teslim edilecek ödevin yok.'
+          : `Bu hafta ${totalHomework} ödevden ${completedHomework} tanesini tamamladın.`}
       </Text>
     </View>
   );

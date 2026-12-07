@@ -2,6 +2,7 @@
  * Türkçe tarih, sayı ve metin biçimlendirme yardımcıları.
  * Cihazın Intl desteğine bağımlı kalmamak için ay/gün adları elle tanımlandı.
  */
+import { parseLocalDate } from './date';
 
 const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
@@ -12,15 +13,15 @@ export function formatLongDate(date: Date = new Date()): string {
 }
 
 /** "6 Ara" biçiminde kısa tarih. */
-export function formatShortDate(iso: string): string {
-  const d = new Date(iso);
+export function formatShortDate(dateString: string): string {
+  const d = parseLocalDate(dateString);
   return `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}`;
 }
 
-/** Teslim tarihine göre "Bugün", "Yarın", "3 gün kaldı", "2 gün gecikti" metni. */
-export function formatDueLabel(iso: string): string {
+/** Teslim tarihine ("YYYY-MM-DD") göre "Bugün", "Yarın", "3 gün kaldı", "2 gün gecikti" metni. */
+export function formatDueLabel(dueDate: string): string {
   const start = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  const diff = Math.round((start(new Date(iso)) - start(new Date())) / 86_400_000);
+  const diff = Math.round((start(parseLocalDate(dueDate)) - start(new Date())) / 86_400_000);
   if (diff === 0) return 'Bugün';
   if (diff === 1) return 'Yarın';
   if (diff > 1) return `${diff} gün kaldı`;
@@ -28,8 +29,9 @@ export function formatDueLabel(iso: string): string {
 }
 
 /** Net değerini Türkçe ondalık ayırıcıyla yazar: 92.5 -> "92,5". */
-export function formatNet(value: number): string {
-  return value.toLocaleString('tr-TR', { maximumFractionDigits: 2 }).replace('.', ',');
+export function formatNet(value: number | null | undefined): string {
+  if (value == null) return '—';
+  return (Math.round(value * 100) / 100).toString().replace('.', ',');
 }
 
 /** Saate göre selamlama. */

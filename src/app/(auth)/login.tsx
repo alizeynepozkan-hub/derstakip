@@ -1,24 +1,23 @@
 /**
  * GİRİŞ SAYFASI (/login)
- * Rol seçimi + e-posta/şifre formu. Şimdilik doğrulama sadece istemci tarafında,
- * oturum AuthContext içindeki sahte signIn ile açılır.
+ * E-posta ve şifre ile Supabase'e giriş. Rol (öğretmen/öğrenci) hesaptan okunduğu için
+ * burada seçilmez; giriş başarılı olunca kök düzen kullanıcıyı doğru panele yönlendirir.
  */
 import { Link } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { AuthLayout, RoleSelector } from '@/components/auth';
+import { AuthLayout, FormMessage } from '@/components/auth';
 import { Button, TextField } from '@/components/ui';
 import { colors, spacing } from '@/constants/theme';
 import { useAuth } from '@/context/AuthContext';
-import type { UserRole } from '@/types';
 
 export default function LoginScreen() {
   const { signIn } = useAuth();
-  const [role, setRole] = useState<UserRole>('teacher');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const [formError, setFormError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async () => {
@@ -26,11 +25,14 @@ export default function LoginScreen() {
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) next.email = 'Geçerli bir e-posta adresi girin.';
     if (password.length < 6) next.password = 'Şifre en az 6 karakter olmalıdır.';
     setErrors(next);
+    setFormError(null);
     if (Object.keys(next).length) return;
 
     setLoading(true);
     try {
-      await signIn({ email: email.trim(), password, role });
+      await signIn({ email: email.trim(), password });
+    } catch (e) {
+      setFormError(e instanceof Error ? e.message : String(e));
     } finally {
       setLoading(false);
     }
@@ -49,7 +51,7 @@ export default function LoginScreen() {
         </View>
       }
     >
-      <RoleSelector value={role} onChange={setRole} />
+      {formError && <FormMessage type="error" text={formError} />}
       <TextField
         label="E-posta"
         placeholder="ornek@mail.com"
