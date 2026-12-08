@@ -18,6 +18,21 @@ export function formatShortDate(dateString: string): string {
   return `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}`;
 }
 
+/** "15 Aralık 2026" */
+export function formatFullDate(dateString: string): string {
+  const d = parseLocalDate(dateString);
+  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+/** Hafta aralığı: "7 – 13 Aralık 2026", "28 Aralık 2026 – 3 Ocak 2027". */
+export function formatWeekRange(startDate: string, endDate: string): string {
+  const s = parseLocalDate(startDate);
+  const e = parseLocalDate(endDate);
+  if (s.getFullYear() !== e.getFullYear()) return `${formatFullDate(startDate)} – ${formatFullDate(endDate)}`;
+  if (s.getMonth() !== e.getMonth()) return `${s.getDate()} ${MONTHS[s.getMonth()]} – ${formatFullDate(endDate)}`;
+  return `${s.getDate()} – ${formatFullDate(endDate)}`;
+}
+
 /** Teslim tarihine ("YYYY-MM-DD") göre "Bugün", "Yarın", "3 gün kaldı", "2 gün gecikti" metni. */
 export function formatDueLabel(dueDate: string): string {
   const start = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();

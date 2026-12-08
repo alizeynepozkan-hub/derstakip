@@ -142,6 +142,14 @@ export default function StudentDetailScreen() {
           {removeError && <FormMessage type="error" text={removeError} />}
           <View style={styles.actions}>
             <Button
+              title="Günlük Program Yap"
+              onPress={() => router.push({ pathname: '/teacher/schedule', params: { studentId: data.student.id } })}
+            />
+            <Button
+              title="Haftalık Rapor / PDF"
+              onPress={() => router.push({ pathname: '/teacher/report/[studentId]', params: { studentId: data.student.id } })}
+            />
+            <Button
               title="Sınıf ve Hedefi Düzenle"
               variant="secondary"
               onPress={() => router.push({ pathname: '/teacher/student-form', params: { id: data.student.id } })}

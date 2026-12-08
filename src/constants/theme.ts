@@ -31,6 +31,21 @@ export const colors = {
 
   // Video kapak resimlerinin üzerindeki yarı saydam etiketler (süre, oynat)
   overlay: 'rgba(0, 0, 0, 0.7)',
+
+  // Günlük program: ders ve blok türü renkleri
+  subjectRed: '#E5484D',
+  subjectBlue: '#2F6FDB',
+  subjectGreen: '#18A37A',
+  subjectOrange: '#F08C2B',
+  subjectPurple: '#8B5CF6',
+  subjectTeal: '#0EA5B7',
+  subjectPink: '#D6409F',
+  subjectBrown: '#A16207',
+  subjectIndigo: '#4F46E5',
+  subjectLime: '#65A30D',
+  subjectSlate: '#64748B',
+  subjectGold: '#F5C54A',
+  restBlue: '#9CC8F0',
 } as const;
 
 export const spacing = {

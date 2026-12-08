@@ -3,9 +3,27 @@
  * Veri tabanı satırları (src/types/database.ts) servis katmanında (src/services) bu tiplere dönüştürülür;
  * böylece ekranlar veri tabanı sütun adlarına bağımlı kalmaz.
  */
-import type { ExamType, UserRole } from './database';
+import type { ExamType, PlanKind, UserRole } from './database';
 
-export type { ExamType, UserRole };
+export type { ExamType, PlanKind, UserRole };
+
+/** Günlük programın tek bir zaman bloğu (ör. 15:30–16:30 Matematik · Kareköklü İfadeler · 30 soru). */
+export interface PlanItem {
+  id: string;
+  studentId: string;
+  date: string; // "YYYY-MM-DD"
+  startTime: string; // "HH:mm"
+  endTime: string | null; // "HH:mm"; boşsa tek saat (ör. "23:20 Gün sonu değerlendirmesi")
+  kind: PlanKind;
+  examType: ExamType | null;
+  subjectKey: string | null;
+  topic: string;
+  subtopic: string;
+  questionCount: number | null;
+  title: string;
+  detail: string;
+  doneAt: string | null;
+}
 
 export interface User {
   id: string;

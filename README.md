@@ -87,6 +87,31 @@ Veri tabanı: `20261208000000_exam_results.sql` (Supabase'te çalıştırılmal�
   izlemedi veya son tarihi geçti. Öğrenci sayfasında o öğrencinin videoları. × ile ödev geri alınır.
 - Öğrenci listeden çıkarılınca video ödevleri de silinir.
 
+## Aşama 7: Haftalık Raporlar ve PDF Çıktıları
+- **Raporlar → Haftalık Rapor:** hafta seçimi (Pazartesi–Pazar, geçmiş haftalara gidilebilir) ve tüm öğrencilerin haftalık
+  özeti: ödev (tamamlanan/toplam, geciken), çözülen soru, izlenen video, deneme neti ve önceki aynı tür denemeye göre değişim.
+  **Sınıf Özetini PDF Olarak Al** ile tek sayfalık tablo.
+- **Öğrencinin haftalık raporu** (özet satırına veya öğrenci sayfasındaki "Haftalık Rapor / PDF"e dokun): istatistikler,
+  ödevler, video ödevleri, denemeler (ders ders D/Y/B/Net), net gelişim grafiği, dersler ve **öğretmen değerlendirmesi** notu.
+  **PDF Oluştur ve Paylaş** A4 PDF hazırlar ve paylaşım menüsünü açar (WhatsApp, e-posta, Dosyalar).
+  Web'de yazdırma penceresi açılır; Hedef: "PDF olarak kaydet".
+- Haftaya dahil olanlar: o hafta verilen, teslim tarihi o hafta olan veya o hafta tamamlanan ödev/video; tarihi o hafta olan
+  denemeler; o hafta başlayan dersler. Değerlendirme notu sadece PDF'e yazılır, kaydedilmez.
+- Kullanılan paketler: `expo-print` (HTML → PDF), `expo-sharing` (paylaşım menüsü); ikisi de Expo Go'da çalışır.
+
+## Aşama 8: Günlük Program (saat saat çalışma planı)
+**Kurulum:** Supabase → SQL Editor'da `supabase/migrations/20261210000000_daily_plans.sql` dosyasını bir kez çalıştır.
+- **Program sekmesi (öğretmen):** öğrenci seç → hafta/gün seç (Cumartesi ve Pazar dahil her gün) → **+ Blok**.
+  Her blokta: tür (Ders çalışma, Tekrar, Deneme, Özel ders, Kitap okuma, Okul, Dinlenme, Yemek, Diğer), başlangıç–bitiş saati
+  ("1530" yazmak yeterli, hızlı süre seçimi), sınav (LGS/TYT/AYT) → ders → konu → alt konu, soru sayısı ve açıklama.
+  Çakışan saatler kaydedilmez. Bloğa dokununca düzenlenir / silinir.
+- **Boş gün:** "Hafta içi iskeleti" (Okul 08:20–15:00, eve geçiş, yemek, gün sonu) veya "Hafta sonu iskeleti" tek dokunuşla eklenir.
+- **Günü kopyala:** hazırlanan gün bu ve sonraki 2 haftanın istenen günlerine kopyalanır (değiştir veya üstüne ekle).
+- **PDF:** günlük program (işaretleme kutulu) ve haftalık program. Öğrenci sayfasında "Günlük Program Yap" kısayolu.
+- **Öğrenci (Programım):** günü seçer, "şu an" bloğu vurgulanır, bitirdiği görevleri işaretler; öğretmen ✓ olarak görür.
+- **Konu kataloğu** `src/constants/topics.ts`: LGS 6 ders / 55 konu / 244 alt konu (MEBİ konu özetleri, veriliş sırası),
+  TYT 10 ders, AYT 13 ders (YKS konu takip çizelgesi); TYT Türkçe, Matematik, Geometri, Fizik konularında 2025'te çıkan soru sayısı.
+
 ### YouTube video ödevleri kurulumu (bir kerelik, ~10 dakika)
 YouTube API anahtarı uygulamaya konmaz; Supabase'te gizli tutulur ve sadece `youtube-playlist` sunucu fonksiyonu kullanır.
 1. **Google API anahtarı:** https://console.cloud.google.com → üstten proje seç / **Yeni proje** → **APIs & Services → Library** →

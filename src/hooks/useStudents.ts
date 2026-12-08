@@ -37,7 +37,7 @@ function useInvalidateStudents() {
   return () =>
     Promise.all(
       // Öğrenci çıkarılınca ödevleri ve video ödevleri de silindiği için onların önbelleği de yenilenir.
-      ['students', 'dashboard', 'homework', 'videos'].map((key) => queryClient.invalidateQueries({ queryKey: [key] })),
+      ['students', 'dashboard', 'homework', 'videos', 'plans'].map((key) => queryClient.invalidateQueries({ queryKey: [key] })),
     );
 }
 

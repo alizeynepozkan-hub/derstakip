@@ -20,7 +20,7 @@ interface ExamRow {
   results: { subject_key: string; correct: number; wrong: number; net: number | string }[] | null;
 }
 
-function toExam(row: ExamRow): Exam {
+export function toExam(row: ExamRow): Exam {
   const order = examSubjects(row.exam_type).map((s) => s.key);
   const results: SubjectResult[] = (row.results ?? [])
     .map((r) => {
@@ -54,6 +54,21 @@ export async function getExams(studentId: string): Promise<Exam[]> {
       .from('exams')
       .select(EXAM_SELECT)
       .eq('student_id', studentId)
+      .order('exam_date', { ascending: true })
+      .order('created_at', { ascending: true }),
+  ) as unknown as ExamRow[];
+  return rows.map(toExam);
+}
+
+/** Birden fazla öğrencinin verilen tarihe kadarki (dahil) tüm denemeleri, eskiden yeniye (raporlar için). */
+export async function getExamsUntil(studentIds: string[], untilDate: string): Promise<Exam[]> {
+  if (studentIds.length === 0) return [];
+  const rows = unwrap(
+    await supabase
+      .from('exams')
+      .select(EXAM_SELECT)
+      .in('student_id', studentIds)
+      .lte('exam_date', untilDate)
       .order('exam_date', { ascending: true })
       .order('created_at', { ascending: true }),
   ) as unknown as ExamRow[];

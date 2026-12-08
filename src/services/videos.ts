@@ -83,12 +83,12 @@ export async function removePlaylist(id: string): Promise<void> {
 
 // ---------- Video ödevleri ----------
 
-type AssignmentRow = Tables<'video_assignments'> & {
+export type AssignmentRow = Tables<'video_assignments'> & {
   student?: { full_name: string } | null;
   teacher?: { full_name: string } | null;
 };
 
-function toAssignment(row: AssignmentRow): VideoAssignment {
+export function toAssignment(row: AssignmentRow): VideoAssignment {
   return {
     id: row.id,
     studentId: row.student_id,

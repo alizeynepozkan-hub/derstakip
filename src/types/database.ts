@@ -8,6 +8,8 @@
 
 export type UserRole = 'teacher' | 'student';
 export type ExamType = 'LGS' | 'TYT' | 'AYT';
+/** Günlük program bloğu türü (plan_items.kind). */
+export type PlanKind = 'study' | 'private' | 'school' | 'rest' | 'meal' | 'review' | 'exam' | 'reading' | 'other';
 
 type Timestamps = { created_at: string };
 
@@ -142,6 +144,58 @@ export type Database = {
           { foreignKeyName: 'video_assignments_teacher_id_fkey'; columns: ['teacher_id']; isOneToOne: false; referencedRelation: 'profiles'; referencedColumns: ['id'] },
         ];
       };
+      plan_items: {
+        Row: {
+          id: string;
+          teacher_id: string;
+          student_id: string;
+          plan_date: string; // "YYYY-MM-DD"
+          start_time: string; // "HH:MM:SS"
+          end_time: string | null;
+          kind: PlanKind;
+          exam_type: ExamType | null;
+          subject_key: string | null;
+          topic: string;
+          subtopic: string;
+          question_count: number | null;
+          title: string;
+          detail: string;
+          done_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          student_id: string;
+          plan_date: string;
+          start_time: string;
+          end_time?: string | null;
+          kind: PlanKind;
+          exam_type?: ExamType | null;
+          subject_key?: string | null;
+          topic?: string;
+          subtopic?: string;
+          question_count?: number | null;
+          title?: string;
+          detail?: string;
+          teacher_id?: string;
+        };
+        Update: {
+          start_time?: string;
+          end_time?: string | null;
+          kind?: PlanKind;
+          exam_type?: ExamType | null;
+          subject_key?: string | null;
+          topic?: string;
+          subtopic?: string;
+          question_count?: number | null;
+          title?: string;
+          detail?: string;
+          done_at?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: 'plan_items_student_id_fkey'; columns: ['student_id']; isOneToOne: false; referencedRelation: 'profiles'; referencedColumns: ['id'] },
+          { foreignKeyName: 'plan_items_teacher_id_fkey'; columns: ['teacher_id']; isOneToOne: false; referencedRelation: 'profiles'; referencedColumns: ['id'] },
+        ];
+      };
       exam_subjects: {
         Row: {
           exam_type: ExamType;
@@ -188,8 +242,12 @@ export type Database = {
         };
         Returns: string;
       };
+      copy_plan_day: {
+        Args: { p_student_id: string; p_from: string; p_to: string[]; p_replace?: boolean };
+        Returns: number;
+      };
     };
-    Enums: { [_ in never]: never };
+    Enums:{ [_ in never]: never };
     CompositeTypes: { [_ in never]: never };
   };
 };

@@ -100,6 +100,7 @@ export async function updateStudent(teacherId: string, studentId: string, input:
 export async function removeStudent(teacherId: string, studentId: string): Promise<void> {
   unwrap(await supabase.from('homework').delete().eq('teacher_id', teacherId).eq('student_id', studentId));
   unwrap(await supabase.from('video_assignments').delete().eq('teacher_id', teacherId).eq('student_id', studentId));
+  unwrap(await supabase.from('plan_items').delete().eq('teacher_id', teacherId).eq('student_id', studentId));
   ensureAffected(
     unwrap(await supabase.from('teacher_students').delete().eq('teacher_id', teacherId).eq('student_id', studentId).select('student_id')),
   );

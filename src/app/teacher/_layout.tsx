@@ -19,6 +19,7 @@ export default function TeacherLayout() {
       <Stack.Screen name="exams/[studentId]" options={{ title: 'Denemeler' }} />
       <Stack.Screen name="exam-form" options={{ title: 'Deneme Gir', presentation: 'modal' }} />
       <Stack.Screen name="videos" options={{ title: 'Video Kütüphanem' }} />
+      <Stack.Screen name="report/[studentId]" options={{ title: 'Haftalık Rapor' }} />
     </Stack>
   );
 }
